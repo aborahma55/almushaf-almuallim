@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المصحف المعلم - AboRahma2026</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/jjs1WzW1/quraan.png">
+    <link rel="apple-touch-icon" href="https://i.postimg.cc/jjs1WzW1/quraan.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1b5e20">
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-dark: #124116;
+            --accent: #c6a664;
+            --bg: #f4f7f4;
+            --blue: #007bff;
+            --red: #d32f2f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding-bottom: 430px;
+            user-select: none;
+            color: #222;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 12px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .quran-3d-icon {
+            width: 56px;
+            height: auto;
+            filter: drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.3));
+            margin-bottom: 5px;
+        }
+
+        .timer-badge-new {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            width: 90%;
+            max-width: 460px;
+            margin: 10px auto 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+            border: 1px solid var(--accent);
+        }
+
+        .selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px auto;
+            max-width: 500px;
+            padding: 0 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.25s;
+            font-family: inherit;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .active-btn {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .normal-btn {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .surah-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .surah-item:hover {
+            background: #fdfaf3;
+        }
+
+        .surah-item.playing {
+            background: #e8f5e9;
+            border-right: 4px solid var(--primary);
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .surah-num {
+            background: #eef5ee;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        .plans-box {
+            width: 100%;
+            max-width: 500px;
+            background: #f8faf8;
+            border: 1px solid #c8e6c9;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .plans-title {
+            text-align: center;
+            color: var(--primary);
+            font-weight: bold;
+            margin: 0 0 6px;
+            font-size: 13px;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 11px;
+            color: #fff;
+            background: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-btn.full-span {
+            grid-column: 1 / -1;
+        }
+
+        .plan-btn.husary {
+            background: #b71c1c;
+        }
+
+        .plan-btn.minshawi {
+            background: #1565c0;
+        }
+
+        .plan-btn.sub-monthly {
+            background: #4e342e;
+        }
+
+        .plan-btn.sub-yearly {
+            background: #00695c;
+        }
+
+        .plan-btn.sadaqah {
+            background: #2e7d32;
+            border: 1px solid var(--accent);
+        }
+
+        .social-section {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            margin: 15px auto;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .social-links a {
+            margin: 0 10px;
+            text-decoration: none;
+            color: var(--blue);
+            font-weight: bold;
+            border-bottom: 1px solid;
+        }
+
+        .copyright-footer {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            margin: 15px auto;
+            max-width: 600px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+        }
+
+        .copyright-footer p {
+            margin: 0;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .copyright-footer a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: inline-block;
+            margin-top: 5px;
+            transition: 0.3s;
+        }
+
+        .player-fixed {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-top: 4px solid var(--accent);
+            padding: 10px 15px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        audio {
+            width: 100%;
+            max-width: 500px;
+            height: 36px;
+        }
+
+        .controls-extra {
+            display: flex;
+            gap: 8px;
+            margin: 6px 0 2px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #overlay, #payment-gate-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        #payment-gate-modal {
+            z-index: 2600;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--accent);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .preview-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            margin: 8px auto;
+            display: block;
+            background: #f4f7f4;
+        }
+
+        .price-badge {
+            background: #e8f5e9;
+            color: var(--primary);
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 0;
+            display: block;
+            font-size: 14px;
+        }
+
+        .email-input-box {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--primary);
+            border-radius: 10px;
+            font-size: 14px;
+            margin: 8px 0 4px;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .gate-error {
+            color: #c62828;
+            font-size: 12px;
+            font-weight: bold;
+            min-height: 18px;
+            margin-top: 6px;
+        }
+
+        .gate-success {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: bold;
+            min-height: 18px;
+            margin-top: 6px;
+        }
+
+        .gate-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            text-align: right;
+            font-size: 12px;
+            color: #333;
+            background: #f8faf8;
+            border: 1px solid #c8e6c9;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .verify-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #c8e6c9;
+            text-align: right;
+        }
+
+        .action-confirm-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #fff;
+            background: var(--primary);
+            margin-top: 6px;
+        }
+
+        .action-confirm-btn:disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+
+        .action-cancel-btn {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #555;
+            background: #eee;
+            margin-top: 8px;
+        }
+
+        .download-ready-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .download-ready-box a {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 8px 14px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<header>
+    <img src="https://i.postimg.cc/jjs1WzW1/quraan.png" class="quran-3d-icon" alt="Quran">
+    <h1 style="margin:0; font-size: 20px;">المصحف المعلم التفاعلي</h1>
+    <p style="margin:5px 0 0; opacity: 0.85; font-size: 12px;">صدقة جارية - AboRahma2026</p>
+    <div id="timer-display-bar" class="timer-badge-new">
+        <span id="days-text">الفترة التجريبية: متبقي 30 يوم ✨</span>
+    </div>
+</header>
+
+<div class="selector">
+    <button type="button" id="btnH" class="active-btn" onclick="changeReader('h')">الشيخ الحصري</button>
+    <button type="button" id="btnM" class="normal-btn" onclick="changeReader('m')">الشيخ المنشاوي</button>
+</div>
+
+<div class="container"><ul id="list" style="list-style:none; padding:0; margin:0;"></ul></div>
+
+<div class="social-section">
+    <strong>✨ تابعنا ليصلك كل جديد:</strong><br><br>
+    <div class="social-links">
+        <a href="https://www.tiktok.com/@aborahma2024/" target="_blank" rel="noopener noreferrer">تيك توك</a>
+        <a href="https://t.me/Aborahma22" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+        <a href="https://www.facebook.com/mahmoudelsaidy22" target="_blank" rel="noopener noreferrer">فيسبوك</a>
+    </div>
+</div>
+
+<div class="copyright-footer">
+    <p>جميع الحقوق محفوظة &copy; 2026</p>
+    <a href="https://www.tiktok.com/@aborahma2024" target="_blank" rel="noopener noreferrer">AboRahma</a>
+</div>
+
+<div class="player-fixed">
+    <div id="status" style="margin-bottom:4px; font-weight:bold; color:var(--primary);">اختر سورة للبدء</div>
+    <audio id="player" controls autoplay controlsList="nodownload"></audio>
+    <div class="controls-extra">
+        <button type="button" id="playPauseBtn" class="active-btn" style="flex:none; padding:6px 14px;" onclick="togglePlayPause()">⏯️ تشغيل / إيقاف</button>
+        <select id="speedSelect" onchange="document.getElementById('player').playbackRate=this.value" style="padding:6px; border-radius:8px; font-weight:bold;">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>سرعة عادية</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+        </select>
+        <button type="button" class="normal-btn" style="flex:none; padding:6px 12px;" onclick="seekAudio(-10)">⏪ 10ث</button>
+        <button type="button" class="normal-btn" style="flex:none; padding:6px 12px;" onclick="seekAudio(10)">10ث ⏩</button>
+    </div>
+
+    <div class="plans-box">
+        <div class="plans-title">الاشتراكات وتحميل المصاحف وصندوق التبرعات عبر PayPal</div>
+        <div class="plans-grid">
+            <button type="button" class="plan-btn sub-monthly" onclick="startDirectCheckout('monthly')">
+                <span>اشتراك شهري للتطبيق</span>
+                <span>0.99$</span>
+            </button>
+            <button type="button" class="plan-btn sub-yearly" onclick="startDirectCheckout('yearly')">
+                <span>اشتراك سنوي للتطبيق</span>
+                <span>9.99$</span>
+            </button>
+            <button type="button" class="plan-btn husary" onclick="startDirectCheckout('husary')">
+                <span>تحميل مصحف الشيخ الحصري</span>
+                <span>9.99$</span>
+            </button>
+            <button type="button" class="plan-btn minshawi" onclick="startDirectCheckout('minshawi')">
+                <span>تحميل مصحف الشيخ المنشاوي</span>
+                <span>4.99$</span>
+            </button>
+            <button type="button" class="plan-btn sadaqah full-span" onclick="startDirectCheckout('sadaqah')">
+                <span>صندوق التبرعات - صدقة جارية</span>
+                <span>مفتوح</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- حاجز الدفع والتحقق من رمز التفعيل -->
+<div id="payment-gate-modal" onclick="if(event.target===this) closePaymentGate()">
+    <div class="modal-box">
+        <h3 id="gate-title" style="color:var(--primary); margin:0 0 6px;">إتمام الدفع أولاً</h3>
+        <img id="gate-image" class="preview-img" src="https://i.postimg.cc/jjs1WzW1/quraan.png" alt="معاينة">
+        <p id="gate-desc" style="font-size:13px; color:#555; margin:6px 0;"></p>
+        <span id="gate-badge" class="price-badge"></span>
+
+        <label for="gate-buyer-email" style="display:block; text-align:right; font-size:13px; font-weight:bold; color:var(--primary);">
+            بريدك الإلكتروني:
+        </label>
+        <input type="email" id="gate-buyer-email" class="email-input-box" placeholder="name@example.com" required>
+
+        <button type="button" id="gate-pay-btn" class="action-confirm-btn" style="background:#0070ba;">فتح صفحة الدفع على PayPal</button>
+
+        <label class="gate-check" for="paid-confirm-checkbox">
+            <input type="checkbox" id="paid-confirm-checkbox" disabled>
+            <span>أؤكد أنني أتممت عملية الدفع بنجاح على صفحة PayPal المفتوحة.</span>
+        </label>
+
+        <button type="button" id="gate-proceed-btn" class="action-confirm-btn" disabled>إرسال رمز التفعيل إلى بريدي</button>
+
+        <div class="verify-box">
+            <label for="gate-activation-code" style="display:block; text-align:right; font-size:13px; font-weight:bold; color:var(--primary);">
+                أدخل رمز التفعيل الذي وصلك للتحقق الفوري:
+            </label>
+            <input type="text" id="gate-activation-code" class="email-input-box" placeholder="أدخل رمز التفعيل هنا">
+            <button type="button" id="gate-verify-btn" class="action-confirm-btn" style="background:#2e7d32;">تحقق من الرمز وتفعيل الاشتراك</button>
+            <div id="gate-download-area"></div>
+        </div>
+
+        <div id="gate-error" class="gate-error"></div>
+        <div id="gate-success" class="gate-success"></div>
+        <button type="button" class="action-cancel-btn" onclick="closePaymentGate()">إغلاق</button>
+    </div>
+</div>
+
+<!-- نافذة انتهاء الفترة التجريبية -->
+<div id="overlay">
+    <div class="modal-box">
+        <img src="https://i.postimg.cc/jjs1WzW1/quraan.png" width="60" alt="المصحف المعلم">
+        <h2 style="color:var(--primary); margin-top:5px;">انتهت الفترة التجريبية (30 يوماً)</h2>
+        <p style="font-size: 14px; color: #555;">يلزم الاشتراك أو تحميل المصحف أو المساهمة في صندوق التبرعات عبر PayPal أو Visa للمتابعة:</p>
+        <span class="price-badge">اختر الباقة أو المصحف أو التبرع</span>
+
+        <div class="plans-grid" style="margin-top:10px;">
+            <button type="button" class="plan-btn sub-monthly" onclick="startDirectCheckout('monthly')">
+                <span>اشتراك شهري للتطبيق</span>
+                <span>0.99$</span>
+            </button>
+            <button type="button" class="plan-btn sub-yearly" onclick="startDirectCheckout('yearly')">
+                <span>اشتراك سنوي للتطبيق</span>
+                <span>9.99$</span>
+            </button>
+            <button type="button" class="plan-btn husary" onclick="startDirectCheckout('husary')">
+                <span>تحميل مصحف الشيخ الحصري</span>
+                <span>9.99$</span>
+            </button>
+            <button type="button" class="plan-btn minshawi" onclick="startDirectCheckout('minshawi')">
+                <span>تحميل مصحف الشيخ المنشاوي</span>
+                <span>4.99$</span>
+            </button>
+            <button type="button" class="plan-btn sadaqah full-span" onclick="startDirectCheckout('sadaqah')">
+                <span>صندوق التبرعات - صدقة جارية</span>
+                <span>مفتوح</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TRIAL_DAYS = 30;
+    const LOCK_DB_NAME = "AborahmaTrialVaultV9";
+    const LOCK_STORE = "trial_state";
+    const COOKIE_KEY = "aborahma_trial_v9";
+    const PAID_PASS_KEY = "aborahma_paid_pass_v1";
+    const VERIFY_WEBHOOK_URL = "https://hook.eu1.make.com/kk579pvue66cj9nplehrrks6bg6g5534";
+
+    const PAYMENT_ITEMS = {
+        monthly: {
+            title: "اشتراك شهري للتطبيق",
+            badge: "المبلغ: 0.99$ عبر PayPal / Visa",
+            desc: "اكتب بريدك، افتح PayPal وأتمم الدفع، ثم أرسل رمز التفعيل وأدخله للتحقق الفوري.",
+            image: "https://i.postimg.cc/jjs1WzW1/quraan.png",
+            payUrl: "https://www.paypal.com/ncp/payment/AFJACULXF9L28",
+            downloadUrl: null,
+            unlocksApp: true
+        },
+        yearly: {
+            title: "اشتراك سنوي للتطبيق",
+            badge: "المبلغ: 9.99$ عبر PayPal / Visa",
+            desc: "اكتب بريدك، افتح PayPal وأتمم الدفع، ثم أرسل رمز التفعيل وأدخله للتحقق الفوري.",
+            image: "https://i.postimg.cc/jjs1WzW1/quraan.png",
+            payUrl: "https://www.paypal.com/ncp/payment/75HMDBN6PHMAE",
+            downloadUrl: null,
+            unlocksApp: true
+        },
+        husary: {
+            title: "تحميل مصحف الشيخ الحصري",
+            badge: "المبلغ المطلوب: 9.99$",
+            desc: "اكتب بريدك، افتح PayPal وأتمم الدفع، ثم أرسل رمز التفعيل وأدخله لفتح رابط التحميل.",
+            image: "https://i.postimg.cc/KzrzKMn7/Husary.png",
+            payUrl: "https://www.paypal.com/ncp/payment/V6ER8G4CNHVNN",
+            downloadUrl: "https://archive.org/download/husary-mp-3/Husary_MP3.zip",
+            unlocksApp: false
+        },
+        minshawi: {
+            title: "تحميل مصحف الشيخ المنشاوي",
+            badge: "المبلغ المطلوب: 4.99$",
+            desc: "اكتب بريدك، افتح PayPal وأتمم الدفع، ثم أرسل رمز التفعيل وأدخله لفتح رابط التحميل.",
+            image: "https://i.postimg.cc/P5x8B2md/minshawi.png",
+            payUrl: "https://www.paypal.com/ncp/payment/M36WW8UZVEVHS",
+            downloadUrl: "https://archive.org/download/minshawi-mp-3/Minshawi_MP3.zip",
+            unlocksApp: false
+        },
+        sadaqah: {
+            title: "صندوق التبرعات - صدقة جارية",
+            badge: "قيمة التبرع: يحددها المتبرع",
+            desc: "جزاكم الله خيرًا على مساهمتكم في خدمة كتاب الله.",
+            image: "https://i.postimg.cc/PqrGTvSf/Sadaqah.png",
+            payUrl: "https://www.paypal.com/ncp/payment/AN6HMJENCLBGL",
+            downloadUrl: null,
+            unlocksApp: false
+        }
+    };
+
+    const config = {
+        h: { n: "الحصري", l: "https://ia601403.us.archive.org/1/items/alhusary_202602/" },
+        m: { n: "المنشاوي", l: "https://archive.org/download/al_menshawi/" }
+    };
+
+    let curr = 'h';
+    let isTrialExpired = false;
+    let currentSurahIndex = null;
+    let activeGateItemKey = "monthly";
+    let paypalOpenedForCurrentGate = false;
+
+    const s = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+
+    function padSurahNumber(num) {
+        return String(num).padStart(3, '0');
+    }
+
+    function renderSurahs() {
+        const listEl = document.getElementById("list");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+        s.forEach((name, idx) => {
+            const surahNumber = idx + 1;
+            const li = document.createElement("li");
+            li.className = "surah-item" + (currentSurahIndex === idx ? " playing" : "");
+            li.onclick = () => playSurah(idx);
+
+            const leftSpan = document.createElement("span");
+            leftSpan.innerHTML = `<span class="surah-num">${surahNumber}</span>${name}`;
+
+            const rightSpan = document.createElement("span");
+            rightSpan.style.color = "var(--primary)";
+            rightSpan.style.fontWeight = "bold";
+            rightSpan.innerText = currentSurahIndex === idx ? "▶ جاري التشغيل" : "استماع";
+
+            li.appendChild(leftSpan);
+            li.appendChild(rightSpan);
+            listEl.appendChild(li);
+        });
+    }
+
+    function changeReader(readerCode) {
+        if (!config[readerCode]) return;
+        curr = readerCode;
+        document.getElementById("btnH").className = readerCode === 'h' ? "active-btn" : "normal-btn";
+        document.getElementById("btnM").className = readerCode === 'm' ? "active-btn" : "normal-btn";
+
+        if (currentSurahIndex !== null) {
+            playSurah(currentSurahIndex, false);
+        } else {
+            document.getElementById("status").innerText = `القارئ المختار: الشيخ ${config[curr].n} — اختر سورة للبدء`;
+        }
+        renderSurahs();
+    }
+
+    function playSurah(idx, shouldAutoplay = true) {
+        if (isTrialExpired) {
+            const overlay = document.getElementById("overlay");
+            if (overlay) overlay.style.display = "flex";
+            return;
+        }
+        currentSurahIndex = idx;
+        const surahName = s[idx];
+        const fileName = `${padSurahNumber(idx + 1)}.mp3`;
+        const audioUrl = config[curr].l + fileName;
+        const player = document.getElementById("player");
+        const statusEl = document.getElementById("status");
+
+        player.src = audioUrl;
+        player.playbackRate = parseFloat(document.getElementById("speedSelect").value || "1");
+        statusEl.innerText = `سورة ${surahName} — الشيخ ${config[curr].n}`;
+
+        if (shouldAutoplay) {
+            player.play().catch(() => {});
+        }
+        renderSurahs();
+    }
+
+    function togglePlayPause() {
+        const player = document.getElementById("player");
+        if (!player.src) {
+            playSurah(0);
+            return;
+        }
+        if (player.paused) {
+            player.play().catch(() => {});
+        } else {
+            player.pause();
+        }
+    }
+
+    function seekAudio(seconds) {
+        const player = document.getElementById("player");
+        if (!player.src || isNaN(player.duration)) return;
+        player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+    }
+
+    function openVaultDB() {
+        return new Promise((resolve, reject) => {
+            if (!('indexedDB' in window)) return reject(new Error('no-idb'));
+            const req = indexedDB.open(LOCK_DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(LOCK_STORE)) {
+                    db.createObjectStore(LOCK_STORE, { keyPath: "id" });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function readVaultRecord() {
+        try {
+            const db = await openVaultDB();
+            return await new Promise((resolve) => {
+                const tx = db.transaction(LOCK_STORE, "readonly");
+                const store = tx.objectStore(LOCK_STORE);
+                const getReq = store.get("trial_record");
+                getReq.onsuccess = () => resolve(getReq.result || null);
+                getReq.onerror = () => resolve(null);
+            });
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function writeVaultRecord(record) {
+        try {
+            const db = await openVaultDB();
+            await new Promise((resolve) => {
+                const tx = db.transaction(LOCK_STORE, "readwrite");
+                const store = tx.objectStore(LOCK_STORE);
+                store.put({ id: "trial_record", ...record });
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            });
+        } catch (_) {}
+    }
+
+    function readCookieState() {
+        const match = document.cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE_KEY + "=([^;]+)"));
+        if (!match) return null;
+        try {
+            return JSON.parse(decodeURIComponent(match[1]));
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function writeCookieState(data) {
+        const maxAge = 60 * 60 * 24 * 365 * 5;
+        document.cookie = `${COOKIE_KEY}=${encodeURIComponent(JSON.stringify(data))}; max-age=${maxAge}; path=/; SameSite=Lax`;
+    }
+
+    async function persistTrialState(stateObj) {
+        const serialized = JSON.stringify(stateObj);
+        try {
+            localStorage.setItem("aborahmaTrialStateV9", serialized);
+        } catch (_) {}
+        writeCookieState(stateObj);
+        await writeVaultRecord(stateObj);
+    }
+
+    async function activateSubscriptionLocally(planKey, email, code) {
+        const now = Date.now();
+        await persistTrialState({
+            startDate: now,
+            lastSeen: now,
+            expired: false,
+            subscribed: true,
+            plan: planKey || "monthly",
+            email: email || "",
+            code: code || "",
+            activatedAt: now
+        });
+        isTrialExpired = false;
+        const overlay = document.getElementById("overlay");
+        if (overlay) overlay.style.display = "none";
+        const daysText = document.getElementById("days-text");
+        if (daysText) daysText.innerText = "اشتراك مفعل ✨";
+    }
+
+    function applyExpiredLock(daysText) {
+        isTrialExpired = true;
+        if (daysText) daysText.innerText = "انتهت الفترة التجريبية (يلزم الاشتراك أو الدفع)";
+        const overlay = document.getElementById("overlay");
+        if (overlay) overlay.style.display = "flex";
+        const p = document.getElementById("player");
+        if (p) p.pause();
+    }
+
+    async function checkSubscription() {
+        const daysText = document.getElementById("days-text");
+        const overlay = document.getElementById("overlay");
+        const now = Date.now();
+
+        let lsRaw = null;
+        try { lsRaw = JSON.parse(localStorage.getItem("aborahmaTrialStateV9") || "null"); } catch (_) {}
+        const ckRaw = readCookieState();
+        const idbRaw = await readVaultRecord();
+
+        const candidates = [lsRaw, ckRaw, idbRaw].filter(Boolean);
+
+        if (candidates.some(item => item.subscribed === true)) {
+            isTrialExpired = false;
+            if (overlay) overlay.style.display = "none";
+            if (daysText) daysText.innerText = "اشتراك مفعل ✨";
+            return;
+        }
+
+        if (candidates.length === 0) {
+            isTrialExpired = false;
+            if (overlay) overlay.style.display = "none";
+            await persistTrialState({ startDate: now, lastSeen: now, expired: false, subscribed: false });
+            if (daysText) daysText.innerText = `الفترة التجريبية: متبقي ${TRIAL_DAYS} يوم ✨`;
+            return;
+        }
+
+        if (candidates.some(item => item.expired === true)) {
+            const lockedRecord = candidates.find(item => item.expired === true);
+            await persistTrialState({
+                startDate: lockedRecord.startDate || (now - TRIAL_DAYS * 86400000),
+                lastSeen: Math.max(now, lockedRecord.lastSeen || now),
+                expired: true,
+                subscribed: false
+            });
+            applyExpiredLock(daysText);
+            return;
+        }
+
+        const earliestStart = Math.min(...candidates.map(c => Number(c.startDate) || now));
+        const latestSeen = Math.max(...candidates.map(c => Number(c.lastSeen) || now));
+
+        if (now + 3600000 < latestSeen) {
+            await persistTrialState({ startDate: earliestStart, lastSeen: latestSeen, expired: true, subscribed: false });
+            applyExpiredLock(daysText);
+            return;
+        }
+
+        const daysPassed = Math.floor((now - earliestStart) / (1000 * 60 * 60 * 24));
+        const daysLeft = TRIAL_DAYS - daysPassed;
+
+        if (daysLeft > 0) {
+            isTrialExpired = false;
+            if (overlay) overlay.style.display = "none";
+            await persistTrialState({ startDate: earliestStart, lastSeen: now, expired: false, subscribed: false });
+            if (daysText) daysText.innerText = `الفترة التجريبية: متبقي ${daysLeft} يوم ✨`;
+        } else {
+            await persistTrialState({ startDate: earliestStart, lastSeen: now, expired: true, subscribed: false });
+            applyExpiredLock(daysText);
+        }
+    }
+
+    function issuePaidSession(planKey, email, code = "") {
+        const pass = "paid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        try {
+            sessionStorage.setItem(PAID_PASS_KEY, JSON.stringify({
+                plan: planKey,
+                email: email,
+                code: code,
+                pass: pass,
+                expiresAt: Date.now() + 20 * 60 * 1000
+            }));
+        } catch (_) {}
+        return pass;
+    }
+
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    async function sendActivationCodeToMake(email, planKey) {
+        const url = `${VERIFY_WEBHOOK_URL}?email=${encodeURIComponent(email)}&plan=${encodeURIComponent(planKey)}`;
+        try {
+            await fetch(url, { method: "GET", mode: "no-cors" });
+        } catch (_) {
+            const beacon = new Image();
+            beacon.src = url;
+        }
+    }
+
+    async function verifyCodeWithWebhook(email, code) {
+        const url = `${VERIFY_WEBHOOK_URL}?email=${encodeURIComponent(email)}&code=${encodeURIComponent(code)}`;
+        const res = await fetch(url, { method: "GET" });
+        const text = (await res.text()).trim();
+        const upperText = text.toUpperCase();
+
+        if (!res.ok) {
+            throw new Error("تعذر التحقق من الرمز حالياً.");
+        }
+
+        try {
+            const data = JSON.parse(text);
+            if (data && (data.valid === false || ["INVALID", "USED", "ERROR"].includes(String(data.status || "").toUpperCase()))) {
+                throw new Error(data.message || "الرمز غير صالح أو تم استخدامه مسبقاً.");
+            }
+        } catch (err) {
+            if (err && err.message && !err.message.includes("JSON")) {
+                throw err;
+            }
+            if (["INVALID", "USED", "ERROR"].includes(upperText)) {
+                throw new Error("الرمز غير صالح أو تم استخدامه مسبقاً.");
+            }
+        }
+
+        return { valid: true };
+    }
+
+    function renderDownloadBox(item) {
+        const downloadArea = document.getElementById("gate-download-area");
+        if (!downloadArea) return;
+        if (!item || !item.downloadUrl) {
+            downloadArea.innerHTML = "";
+            return;
+        }
+        downloadArea.innerHTML = `
+            <div class="download-ready-box">
+                <div style="font-size:12px; font-weight:bold; color:var(--primary);">تم التحقق بنجاح — رابط التحميل جاهز:</div>
+                <a href="${item.downloadUrl}" target="_blank" rel="noopener noreferrer">⬇️ تحميل الملف الآن</a>
+            </div>
+        `;
+    }
+
+    function startDirectCheckout(itemKey) {
+        const item = PAYMENT_ITEMS[itemKey];
+        if (!item || !item.payUrl) return;
+
+        if (itemKey === "sadaqah") {
+            window.open(item.payUrl, "_blank", "noopener,noreferrer");
+            return;
+        }
+
+        openPaymentGate(itemKey);
+    }
+
+    function closePaymentGate() {
+        const modal = document.getElementById("payment-gate-modal");
+        if (modal) modal.style.display = "none";
+    }
+
+    function openPaymentGate(itemKey) {
+        const item = PAYMENT_ITEMS[itemKey];
+        if (!item) return;
+
+        activeGateItemKey = itemKey;
+        paypalOpenedForCurrentGate = false;
+
+        document.getElementById("gate-title").innerText = item.title;
+        document.getElementById("gate-image").src = item.image || "https://i.postimg.cc/jjs1WzW1/quraan.png";
+        document.getElementById("gate-desc").innerText = item.desc || "";
+        document.getElementById("gate-badge").innerText = item.badge || "";
+
+        const emailInput = document.getElementById("gate-buyer-email");
+        const codeInput = document.getElementById("gate-activation-code");
+        const errorBox = document.getElementById("gate-error");
+        const successBox = document.getElementById("gate-success");
+        const payBtn = document.getElementById("gate-pay-btn");
+        const checkbox = document.getElementById("paid-confirm-checkbox");
+        const proceedBtn = document.getElementById("gate-proceed-btn");
+        const verifyBtn = document.getElementById("gate-verify-btn");
+        const downloadArea = document.getElementById("gate-download-area");
+
+        emailInput.value = "";
+        codeInput.value = "";
+        errorBox.innerText = "";
+        successBox.innerText = "";
+        downloadArea.innerHTML = "";
+        checkbox.checked = false;
+        checkbox.disabled = true;
+        proceedBtn.disabled = true;
+        proceedBtn.innerText = "إرسال رمز التفعيل إلى بريدي";
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "تحقق من الرمز وتفعيل الاشتراك";
+
+        payBtn.onclick = () => {
+            const email = emailInput.value.trim();
+            if (!isValidEmail(email)) {
+                errorBox.innerText = "من فضلك أدخل بريدًا إلكترونيًا صحيحًا أولاً.";
+                emailInput.focus();
+                return;
+            }
+            errorBox.innerText = "";
+            window.open(item.payUrl, "_blank", "noopener,noreferrer");
+            paypalOpenedForCurrentGate = true;
+            checkbox.disabled = false;
+        };
+
+        checkbox.onchange = () => {
+            proceedBtn.disabled = !(paypalOpenedForCurrentGate && checkbox.checked);
+        };
+
+        proceedBtn.onclick = async () => {
+            const email = emailInput.value.trim();
+            if (!isValidEmail(email)) {
+                errorBox.innerText = "من فضلك أدخل بريدًا إلكترونيًا صحيحًا.";
+                return;
+            }
+            if (!paypalOpenedForCurrentGate || !checkbox.checked) {
+                proceedBtn.disabled = true;
+                return;
+            }
+
+            errorBox.innerText = "";
+            successBox.innerText = "";
+            proceedBtn.disabled = true;
+            proceedBtn.innerText = "جاري إرسال رمز التفعيل...";
+
+            try {
+                await sendActivationCodeToMake(email, activeGateItemKey);
+                successBox.innerText = "تم إرسال رمز التفعيل إلى بريدك الإلكتروني. راجع صندوق الوارد أو Spam ثم أدخل الرمز بالأسفل.";
+            } catch (_) {
+                errorBox.innerText = "حدثت مشكلة أثناء إرسال الرمز، حاول مرة أخرى.";
+            } finally {
+                proceedBtn.disabled = false;
+                proceedBtn.innerText = "إرسال رمز التفعيل إلى بريدي";
+            }
+        };
+
+        verifyBtn.onclick = async () => {
+            const email = emailInput.value.trim();
+            const code = codeInput.value.trim();
+            errorBox.innerText = "";
+            successBox.innerText = "";
+            downloadArea.innerHTML = "";
+
+            if (!isValidEmail(email)) {
+                errorBox.innerText = "من فضلك أدخل بريدًا إلكترونيًا صحيحًا أولاً.";
+                return;
+            }
+            if (!code) {
+                errorBox.innerText = "من فضلك أدخل رمز التفعيل الذي وصلك في البريد.";
+                codeInput.focus();
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.innerText = "جاري التحقق...";
+
+            try {
+                await verifyCodeWithWebhook(email, code);
+                issuePaidSession(activeGateItemKey, email, code);
+
+                if (item.unlocksApp) {
+                    await activateSubscriptionLocally(activeGateItemKey, email, code);
+                    successBox.innerText = "تم التحقق وتفعيل الاشتراك بنجاح ✨";
+                    setTimeout(() => {
+                        closePaymentGate();
+                    }, 900);
+                } else if (item.downloadUrl) {
+                    successBox.innerText = "تم التحقق من الرمز بنجاح! يمكنك الآن تحميل الملف.";
+                    renderDownloadBox(item);
+                } else {
+                    successBox.innerText = "تم التحقق من الرمز بنجاح ✨";
+                }
+            } catch (err) {
+                errorBox.innerText = (err && err.message) ? err.message : "تعذر التحقق من الرمز، تأكد من صحته.";
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.innerText = "تحقق من الرمز وتفعيل الاشتراك";
+            }
+        };
+
+        const modal = document.getElementById("payment-gate-modal");
+        if (modal) modal.style.display = "flex";
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+        renderSurahs();
+        await checkSubscription();
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js").catch(() => {});
+        }
+    });
+</script>
+</body>
+</html>

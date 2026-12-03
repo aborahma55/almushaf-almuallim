@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تأكيد الرمز والتحميل - AboRahma2026</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/jjs1WzW1/quraan.png">
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --accent: #c6a664;
+            --bg: #f4f7f4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            text-align: center;
+            padding: 40px 20px;
+            margin: 0;
+            color: #222;
+        }
+
+        .container {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: auto;
+            border-top: 5px solid var(--primary);
+        }
+
+        .preview-img {
+            width: 95px;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            margin: 6px auto 10px;
+            display: block;
+            background: #f4f7f4;
+        }
+
+        .verify-box {
+            background: #f8fbf8;
+            border: 1px solid #c8e6c9;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 18px 0;
+        }
+
+        .code-input {
+            width: 92%;
+            max-width: 360px;
+            padding: 12px;
+            font-size: 15px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            margin: 10px auto;
+            display: block;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: 0.25s;
+            width: 92%;
+            max-width: 380px;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.94;
+        }
+
+        .btn:disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background-color: var(--accent);
+        }
+
+        .msg {
+            font-size: 13px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .err {
+            color: #c62828;
+        }
+
+        .ok {
+            color: var(--primary);
+        }
+
+        #unlocked-area {
+            display: none;
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img id="plan-image" class="preview-img" src="https://i.postimg.cc/jjs1WzW1/quraan.png" alt="المصحف المعلم">
+        <h1 id="page-heading" style="color: var(--primary); margin: 12px 0 6px;">إدخال رمز التفعيل</h1>
+        <p id="page-subtitle" style="color: #555; margin: 0;">تم إرسال رمز التفعيل إلى بريدك الإلكتروني، اكتبه هنا لإظهار رابط التحميل أو التفعيل.</p>
+
+        <div id="verify-section" class="verify-box">
+            <label id="email-label" for="email-input" style="font-weight: bold; color: var(--primary); display: block; margin-top: 4px;">
+                البريد الإلكتروني المستخدم في الطلب:
+            </label>
+            <input type="email" id="email-input" class="code-input" placeholder="name@example.com">
+
+            <label for="code-input" style="font-weight: bold; color: var(--primary); display: block; margin-top: 10px;">
+                رمز التفعيل:
+            </label>
+            <input type="text" id="code-input" class="code-input" placeholder="أدخل رمز التفعيل المرسل لبريدك">
+
+            <button type="button" id="verify-btn" class="btn" onclick="verifyCode()">تأكيد الرمز</button>
+            <div id="verify-msg" class="msg"></div>
+        </div>
+
+        <div id="unlocked-area">
+            <p id="unlocked-text" class="msg ok" style="font-size: 15px;"></p>
+            <a id="download-link" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
+                تحميل المصحف الآن
+            </a>
+            <br>
+            <a href="index.html" class="btn secondary-btn">العودة إلى التطبيق</a>
+        </div>
+    </div>
+
+    <script>
+        const VERIFY_WEBHOOK_URL = "https://hook.eu1.make.com/kk579pvue66cj9nplehrrks6bg6g5534";
+
+        const PAID_PASS_KEY = "aborahma_paid_pass_v1";
+        const LOCK_DB_NAME = "AborahmaTrialVaultV9";
+        const LOCK_STORE = "trial_state";
+        const COOKIE_KEY = "aborahma_trial_v9";
+
+        const PLAN_DETAILS = {
+            monthly: {
+                label: "اشتراك شهري للتطبيق",
+                image: "https://i.postimg.cc/jjs1WzW1/quraan.png",
+                payUrl: "https://www.paypal.com/ncp/payment/AFJACULXF9L28",
+                unlocksApp: true,
+                downloadUrl: null
+            },
+            yearly: {
+                label: "اشتراك سنوي للتطبيق",
+                image: "https://i.postimg.cc/jjs1WzW1/quraan.png",
+                payUrl: "https://www.paypal.com/ncp/payment/75HMDBN6PHMAE",
+                unlocksApp: true,
+                downloadUrl: null
+            },
+            husary: {
+                label: "مصحف الشيخ الحصري (MP3 ZIP)",
+                image: "https://i.postimg.cc/KzrzKMn7/Husary.png",
+                payUrl: "https://www.paypal.com/ncp/payment/V6ER8G4CNHVNN",
+                unlocksApp: false,
+                downloadUrl: "https://archive.org/download/husary-mp-3/Husary_MP3.zip"
+            },
+            minshawi: {
+                label: "مصحف الشيخ المنشاوي (MP3 ZIP)",
+                image: "https://i.postimg.cc/P5x8B2md/minshawi.png",
+                payUrl: "https://www.paypal.com/ncp/payment/M36WW8UZVEVHS",
+                unlocksApp: false,
+                downloadUrl: "https://archive.org/download/minshawi-mp-3/Minshawi_MP3.zip"
+            },
+            sadaqah: {
+                label: "صندوق التبرعات - صدقة جارية",
+                image: "https://i.postimg.cc/PqrGTvSf/Sadaqah.png",
+                payUrl: "https://www.paypal.com/ncp/payment/AN6HMJENCLBGL",
+                unlocksApp: false,
+                downloadUrl: null
+            }
+        };
+
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                plan: params.get("plan") || "monthly",
+                email: (params.get("email") || "").trim().toLowerCase(),
+                paid: params.get("paid") === "1",
+                pass: params.get("pass") || ""
+            };
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function openVaultDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('no-idb'));
+                const req = indexedDB.open(LOCK_DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(LOCK_STORE)) {
+                        db.createObjectStore(LOCK_STORE, { keyPath: "id" });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function markAppSubscribed() {
+            const now = Date.now();
+            const record = { startDate: now, lastSeen: now, expired: false, subscribed: true };
+            try {
+                localStorage.setItem("aborahmaTrialStateV9", JSON.stringify(record));
+            } catch (_) {}
+            try {
+                const maxAge = 60 * 60 * 24 * 365 * 5;
+                document.cookie = `${COOKIE_KEY}=${encodeURIComponent(JSON.stringify(record))}; max-age=${maxAge}; path=/; SameSite=Lax`;
+            } catch (_) {}
+            try {
+                const db = await openVaultDB();
+                await new Promise((resolve) => {
+                    const tx = db.transaction(LOCK_STORE, "readwrite");
+                    tx.objectStore(LOCK_STORE).put({ id: "trial_record", ...record });
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (_) {}
+        }
+
+        function resolveEmail(query) {
+            const inputEmail = (document.getElementById("email-input").value || "").trim().toLowerCase();
+            if (isValidEmail(inputEmail)) return inputEmail;
+            if (isValidEmail(query.email)) return query.email;
+            try {
+                const raw = sessionStorage.getItem(PAID_PASS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const sEmail = (parsed.email || "").trim().toLowerCase();
+                    if (isValidEmail(sEmail)) return sEmail;
+                }
+            } catch (_) {}
+            return "";
+        }
+
+        async function verifyCodeWithMake(email, code, plan) {
+            const url = `${VERIFY_WEBHOOK_URL}?email=${encodeURIComponent(email)}&code=${encodeURIComponent(code)}&plan=${encodeURIComponent(plan)}&action=verify`;
+            const res = await fetch(url, { method: "GET" });
+            const rawText = (await res.text()).trim();
+            const upperText = rawText.toUpperCase();
+
+            if (!res.ok) {
+                return { ok: false, reason: "تعذر التحقق من الرمز حالياً." };
+            }
+
+            if (["INVALID", "USED", "ERROR", "EXPIRED", "NOT_FOUND", "FALSE"].includes(upperText)) {
+                return { ok: false, reason: "الرمز غير صحيح أو مستخدم من قبل." };
+            }
+
+            try {
+                const jsonData = JSON.parse(rawText);
+                if (jsonData && (jsonData.valid === false || ["INVALID", "USED", "ERROR"].includes(String(jsonData.status || "").toUpperCase()))) {
+                    return { ok: false, reason: jsonData.message || "الرمز غير صحيح أو غير مسجل أو مستخدم من قبل." };
+                }
+                if (jsonData && (jsonData.valid === true || ["VALID", "ACTIVATED", "SUCCESS", "ACCEPTED"].includes(String(jsonData.status || "").toUpperCase()))) {
+                    return { ok: true };
+                }
+            } catch (_) {}
+
+            if (["VALID", "ACTIVATED", "SUCCESS", "ACCEPTED", "TRUE"].includes(upperText)) {
+                return { ok: true };
+            }
+
+            if (rawText.length > 0 && !upperText.includes("FAIL") && !upperText.includes("INVALID")) {
+                return { ok: true };
+            }
+
+            return { ok: false, reason: "الرمز غير صحيح أو غير مسجل في قاعدة البيانات." };
+        }
+
+        function lockDownloadUi() {
+            document.getElementById("unlocked-area").style.display = "none";
+            const downloadLink = document.getElementById("download-link");
+            downloadLink.style.display = "none";
+            downloadLink.removeAttribute("href");
+        }
+
+        async function verifyCode() {
+            const query = getQueryParams();
+            const email = resolveEmail(query);
+            const code = document.getElementById("code-input").value.trim();
+            const msg = document.getElementById("verify-msg");
+            const btn = document.getElementById("verify-btn");
+
+            lockDownloadUi();
+
+            if (!isValidEmail(email)) {
+                msg.className = "msg err";
+                msg.innerText = "خطأ: يرجى إدخال بريد إلكتروني صحيح.";
+                return;
+            }
+
+            if (!code || code.length < 4) {
+                msg.className = "msg err";
+                msg.innerText = "خطأ: يرجى إدخال رمز التفعيل الذي وصلك في البريد.";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "جاري التحقق من الرمز...";
+            msg.className = "msg";
+            msg.innerText = "";
+
+            try {
+                const result = await verifyCodeWithMake(email, code, query.plan);
+                if (!result.ok) {
+                    btn.disabled = false;
+                    btn.innerText = "تأكيد الرمز";
+                    msg.className = "msg err";
+                    msg.innerText = `خطأ: ${result.reason}`;
+                    return;
+                }
+            } catch (_) {
+                btn.disabled = false;
+                btn.innerText = "تأكيد الرمز";
+                msg.className = "msg err";
+                msg.innerText = "خطأ: تعذر التحقق من الرمز حالياً، تأكد من الاتصال وحاول مرة أخرى.";
+                return;
+            }
+
+            const planInfo = PLAN_DETAILS[query.plan] || PLAN_DETAILS.monthly;
+            msg.className = "msg ok";
+            msg.innerText = "تم تأكيد الرمز الحقيقي بنجاح.";
+
+            document.getElementById("verify-section").style.display = "none";
+            const unlockedArea = document.getElementById("unlocked-area");
+            const unlockedText = document.getElementById("unlocked-text");
+            const downloadLink = document.getElementById("download-link");
+
+            unlockedArea.style.display = "block";
+
+            if (planInfo.unlocksApp) {
+                await markAppSubscribed();
+                unlockedText.innerText = `تم تفعيل (${planInfo.label}) بنجاح على جهازك.`;
+            } else {
+                unlockedText.innerText = `تم فتح (${planInfo.label}) بنجاح.`;
+                if (planInfo.downloadUrl) {
+                    downloadLink.href = planInfo.downloadUrl;
+                    downloadLink.innerText = `تحميل ${planInfo.label}`;
+                    downloadLink.style.display = "inline-block";
+                }
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const query = getQueryParams();
+            const planInfo = PLAN_DETAILS[query.plan] || PLAN_DETAILS.monthly;
+            const imgEl = document.getElementById("plan-image");
+            if (imgEl && planInfo.image) {
+                imgEl.src = planInfo.image;
+            }
+            const emailInput = document.getElementById("email-input");
+            if (query.email && emailInput) {
+                emailInput.value = query.email;
+            }
+            const subtitle = document.getElementById("page-subtitle");
+            if (query.email) {
+                subtitle.innerText = `تم إرسال رمز التفعيل إلى البريد (${query.email}) لطلب: ${planInfo.label}.`;
+            } else {
+                subtitle.innerText = `أدخل بريدك الإلكتروني ورمز التفعيل المرسل إليك لطلب: ${planInfo.label}.`;
+            }
+        });
+    </script>
+</body>
+</html>
